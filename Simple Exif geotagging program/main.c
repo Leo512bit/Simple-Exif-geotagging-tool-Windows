@@ -174,7 +174,7 @@ INT WINAPI wWinMain(_In_ HINSTANCE hInstance, _In_opt_ HINSTANCE hPrevInstance, 
 
 LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wp, LPARAM lp)
 {
-	static HWND hLatLabel, hLonLabel;
+	static HWND hLatGroup, hLonGroup;
 	static HWND hSymD1, hSymM1, hSymS1;
 	static HWND hSymD2, hSymM2, hSymS2;
 	static HWND hBtnApply, hBtnSelect;
@@ -184,71 +184,70 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wp, LPARAM lp)
 
 	switch (uMsg)
 	{
-	case WM_CREATE:
-	{
-
-		UINT dpi = GetDpiForWindow(hwnd);
-
-
-
-		NONCLIENTMETRICS ncm = { 0 };
-		ncm.cbSize = sizeof(NONCLIENTMETRICS);
-		SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(NONCLIENTMETRICS), &ncm, 0, dpi);
-		hModernFont = CreateFontIndirect(&ncm.lfMessageFont);
-
-
-		//TODO: See about making this an array/matrix
-		// --- LATITUDE ROW ---
-		hLatLabel = CreateWindowEx(0, L"STATIC", L"Latitude (DMS):", WS_CHILD | WS_VISIBLE | SS_LEFT, ScaleDpi(20, dpi), ScaleDpi(15, dpi), ScaleDpi(200, dpi), ScaleDpi(18, dpi), hwnd, NULL, NULL, NULL);
-		hLatDeg = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | ES_NUMBER | WS_TABSTOP, ScaleDpi(20, dpi), ScaleDpi(40, dpi), ScaleDpi(45, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LAT_DEG, NULL, NULL);
-		hSymD1 = CreateWindowEx(0, L"STATIC", L"°", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(67, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
-		hLatMin = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | ES_NUMBER | WS_TABSTOP, ScaleDpi(85, dpi), ScaleDpi(40, dpi), ScaleDpi(40, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LAT_MIN, NULL, NULL);
-		hSymM1 = CreateWindowEx(0, L"STATIC", L"'", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(127, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
-		hLatSec = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | WS_TABSTOP, ScaleDpi(145, dpi), ScaleDpi(40, dpi), ScaleDpi(65, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LAT_SEC, NULL, NULL);
-		hSymS1 = CreateWindowEx(0, L"STATIC", L"\"", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(212, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
-		hLatDir = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | WS_TABSTOP, ScaleDpi(230, dpi), ScaleDpi(40, dpi), ScaleDpi(30, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LAT_DIR, NULL, NULL);
-
-		// --- LONGITUDE ROW ---
-		hLonLabel = CreateWindowEx(0, L"STATIC", L"Longitude (DMS):", WS_CHILD | WS_VISIBLE | SS_LEFT, ScaleDpi(300, dpi), ScaleDpi(15, dpi), ScaleDpi(200, dpi), ScaleDpi(18, dpi), hwnd, NULL, NULL, NULL);
-		hLonDeg = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | ES_NUMBER | WS_TABSTOP, ScaleDpi(300, dpi), ScaleDpi(40, dpi), ScaleDpi(45, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LON_DEG, NULL, NULL);
-		hSymD2 = CreateWindowEx(0, L"STATIC", L"°", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(347, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
-		hLonMin = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | ES_NUMBER | WS_TABSTOP, ScaleDpi(365, dpi), ScaleDpi(40, dpi), ScaleDpi(40, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LON_MIN, NULL, NULL);
-		hSymM2 = CreateWindowEx(0, L"STATIC", L"'", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(407, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
-		hLonSec = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | WS_TABSTOP, ScaleDpi(425, dpi), ScaleDpi(40, dpi), ScaleDpi(65, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LON_SEC, NULL, NULL);
-		hSymS2 = CreateWindowEx(0, L"STATIC", L"\"", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(492, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
-		hLonDir = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | WS_TABSTOP, ScaleDpi(510, dpi), ScaleDpi(40, dpi), ScaleDpi(30, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LON_DIR, NULL, NULL);
-
-		//hStatusBar = CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd, (HMENU)111, NULL, NULL);
-		hStatusBar = CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd, (HMENU)111, NULL, NULL);
-
-
-
-		// --- BUTTONS ---
-		hBtnApply = CreateWindowEx(0, L"BUTTON", L"Apply Tag", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP, ScaleDpi(20, dpi), ScaleDpi(95, dpi), ScaleDpi(110, dpi), ScaleDpi(32, dpi), hwnd, (HMENU)IDC_APPLY, NULL, NULL);
-		hBtnSelect = CreateWindowEx(0, L"BUTTON", L"Select File…", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP, ScaleDpi(145, dpi), ScaleDpi(95, dpi), ScaleDpi(110, dpi), ScaleDpi(32, dpi), hwnd, (HMENU)IDC_SELECT, NULL, NULL);//BS_DEFPUSHBUTTON
-
-		HWND controls[] = { hLatLabel, hLatDeg, hSymD1, hLatMin, hSymM1, hLatSec, hSymS1, hLatDir, hLonLabel, hLonDeg, hSymD2, hLonMin, hSymM2, hLonSec, hSymS2, hLonDir, hBtnApply, hBtnSelect, hStatusBar };
-		
-		for (SIZE_T i = 0; i < sizeof(controls) / sizeof(HWND); ++i) SendMessage(controls[i], WM_SETFONT, (WPARAM)hModernFont, TRUE);
-
-		// Hard Character Limits
-		SendMessage(hLatDeg, EM_LIMITTEXT, 2, 0); SendMessage(hLonDeg, EM_LIMITTEXT, 3, 0);
-		SendMessage(hLatMin, EM_LIMITTEXT, 2, 0); SendMessage(hLonMin, EM_LIMITTEXT, 2, 0);
-		SendMessage(hLatSec, EM_LIMITTEXT, 10, 0); SendMessage(hLonSec, EM_LIMITTEXT, 10, 0);
-		SendMessage(hLatDir, EM_LIMITTEXT, 1, 0); SendMessage(hLonDir, EM_LIMITTEXT, 1, 0);
-
-		HWND textBoxes[] = { hLatDeg, hLatMin, hLatSec, hLatDir, hLonDeg, hLonMin, hLonSec, hLonDir };
-		for (SIZE_T i = 0; i < sizeof(textBoxes) / sizeof(HWND); ++i) SetWindowSubclass(textBoxes[i], SharedEditSubclassProc, i, 0);
-
-		if (g_szSelectedFile[0] != L'\0')
+		case WM_CREATE:
 		{
-			SendMessage(hStatusBar, SB_SETTEXTW, 1, (LPARAM)g_szSelectedFile);
-			SetFocus(hLatDeg);
-		}
-		else SetFocus(hBtnSelect);
+			UINT dpi = GetDpiForWindow(hwnd);
 
-		break;
-	}
+			NONCLIENTMETRICS ncm = { 0 };
+			ncm.cbSize = sizeof(NONCLIENTMETRICS);
+			SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(NONCLIENTMETRICS), &ncm, 0, dpi);
+			hModernFont = CreateFontIndirect(&ncm.lfMessageFont);
+
+			//LATITUDE GROUP BOX
+			HWND hLatGroup = CreateWindowEx(0, L"BUTTON", L"Latitude (DMS)", WS_CHILD | WS_VISIBLE | BS_GROUPBOX, ScaleDpi(15, dpi), ScaleDpi(15, dpi), ScaleDpi(260, dpi), ScaleDpi(65, dpi), hwnd, NULL, NULL, NULL);
+
+			hLatDeg = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | ES_NUMBER | WS_TABSTOP, ScaleDpi(25, dpi), ScaleDpi(40, dpi), ScaleDpi(45, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LAT_DEG, NULL, NULL);
+			hSymD1 = CreateWindowEx(0, L"STATIC", L"°", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(72, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
+			hLatMin = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | ES_NUMBER | WS_TABSTOP, ScaleDpi(90, dpi), ScaleDpi(40, dpi), ScaleDpi(40, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LAT_MIN, NULL, NULL);
+			hSymM1 = CreateWindowEx(0, L"STATIC", L"'", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(132, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
+			hLatSec = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | WS_TABSTOP, ScaleDpi(150, dpi), ScaleDpi(40, dpi), ScaleDpi(65, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LAT_SEC, NULL, NULL);
+			hSymS1 = CreateWindowEx(0, L"STATIC", L"\"", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(217, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
+			hLatDir = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | WS_TABSTOP, ScaleDpi(235, dpi), ScaleDpi(40, dpi), ScaleDpi(30, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LAT_DIR, NULL, NULL);
+
+			// --- LONGITUDE GROUP BOX ---
+			HWND hLonGroup = CreateWindowEx(0, L"BUTTON", L"Longitude (DMS)", WS_CHILD | WS_VISIBLE | BS_GROUPBOX, ScaleDpi(290, dpi), ScaleDpi(15, dpi), ScaleDpi(260, dpi), ScaleDpi(65, dpi), hwnd, NULL, NULL, NULL);
+
+			hLonDeg = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | ES_NUMBER | WS_TABSTOP, ScaleDpi(300, dpi), ScaleDpi(40, dpi), ScaleDpi(45, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LON_DEG, NULL, NULL);
+			hSymD2 = CreateWindowEx(0, L"STATIC", L"°", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(347, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
+			hLonMin = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | ES_NUMBER | WS_TABSTOP, ScaleDpi(365, dpi), ScaleDpi(40, dpi), ScaleDpi(40, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LON_MIN, NULL, NULL);
+			hSymM2 = CreateWindowEx(0, L"STATIC", L"'", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(407, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
+			hLonSec = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | WS_TABSTOP, ScaleDpi(425, dpi), ScaleDpi(40, dpi), ScaleDpi(65, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LON_SEC, NULL, NULL);
+			hSymS2 = CreateWindowEx(0, L"STATIC", L"\"", WS_CHILD | WS_VISIBLE | SS_CENTER, ScaleDpi(492, dpi), ScaleDpi(43, dpi), ScaleDpi(15, dpi), ScaleDpi(25, dpi), hwnd, NULL, NULL, NULL);
+			hLonDir = CreateWindowEx(WS_EX_CLIENTEDGE, L"EDIT", L"", WS_CHILD | WS_VISIBLE | ES_CENTER | ES_UPPERCASE | WS_TABSTOP, ScaleDpi(510, dpi), ScaleDpi(40, dpi), ScaleDpi(30, dpi), ScaleDpi(25, dpi), hwnd, (HMENU)IDC_LON_DIR, NULL, NULL);
+
+			hStatusBar = CreateWindowEx(0, STATUSCLASSNAME, NULL, WS_CHILD | WS_VISIBLE, 0, 0, 0, 0, hwnd, (HMENU)111, NULL, NULL);
+
+			// --- BUTTONS ---
+			hBtnApply = CreateWindowEx(0, L"BUTTON", L"Apply Tag", WS_CHILD | WS_VISIBLE | BS_PUSHBUTTON | WS_TABSTOP, ScaleDpi(15, dpi), ScaleDpi(100, dpi), ScaleDpi(110, dpi), ScaleDpi(32, dpi), hwnd, (HMENU)IDC_APPLY, NULL, NULL);
+			hBtnSelect = CreateWindowEx(0, L"BUTTON", L"Select File…", WS_CHILD | WS_VISIBLE | BS_DEFPUSHBUTTON | WS_TABSTOP, ScaleDpi(140, dpi), ScaleDpi(100, dpi), ScaleDpi(110, dpi), ScaleDpi(32, dpi), hwnd, (HMENU)IDC_SELECT, NULL, NULL);
+
+			// Added hLatGroup and hLonGroup to the font array
+			HWND controls[] = {
+				hLatGroup, hLatDeg, hSymD1, hLatMin, hSymM1, hLatSec, hSymS1, hLatDir,
+				hLonGroup, hLonDeg, hSymD2, hLonMin, hSymM2, hLonSec, hSymS2, hLonDir,
+				hBtnApply, hBtnSelect, hStatusBar
+			};
+
+			for (SIZE_T i = 0; i < sizeof(controls) / sizeof(HWND); ++i) SendMessage(controls[i], WM_SETFONT, (WPARAM)hModernFont, TRUE);
+
+			// Hard Character Limits
+			SendMessage(hLatDeg, EM_LIMITTEXT, 2, 0); SendMessage(hLonDeg, EM_LIMITTEXT, 3, 0);
+			SendMessage(hLatMin, EM_LIMITTEXT, 2, 0); SendMessage(hLonMin, EM_LIMITTEXT, 2, 0);
+			SendMessage(hLatSec, EM_LIMITTEXT, 10, 0); SendMessage(hLonSec, EM_LIMITTEXT, 10, 0);
+			SendMessage(hLatDir, EM_LIMITTEXT, 1, 0); SendMessage(hLonDir, EM_LIMITTEXT, 1, 0);
+
+			HWND textBoxes[] = { hLatDeg, hLatMin, hLatSec, hLatDir, hLonDeg, hLonMin, hLonSec, hLonDir };
+			for (SIZE_T i = 0; i < sizeof(textBoxes) / sizeof(HWND); ++i) SetWindowSubclass(textBoxes[i], SharedEditSubclassProc, i, 0);
+
+			if (g_szSelectedFile[0] != L'\0')
+			{
+				SendMessage(hStatusBar, SB_SETTEXTW, 1, (LPARAM)g_szSelectedFile);
+				SetFocus(hLatDeg);
+			}
+			else SetFocus(hBtnSelect);
+
+			break;
+		}
 
 	case WM_SIZE:
 	{
@@ -281,18 +280,18 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wp, LPARAM lp)
 		SystemParametersInfoForDpi(SPI_GETNONCLIENTMETRICS, sizeof(NONCLIENTMETRICS), &ncm, 0, newDpi);
 		hModernFont = CreateFontIndirect(&ncm.lfMessageFont);
 
-		// --- LATITUDE ROW ---
-		MoveWindow(hLatLabel, ScaleDpi(20, newDpi), ScaleDpi(15, newDpi), ScaleDpi(200, newDpi), ScaleDpi(18, newDpi), TRUE);
-		MoveWindow(hLatDeg, ScaleDpi(20, newDpi), ScaleDpi(40, newDpi), ScaleDpi(45, newDpi), ScaleDpi(25, newDpi), TRUE);
-		MoveWindow(hSymD1, ScaleDpi(67, newDpi), ScaleDpi(43, newDpi), ScaleDpi(15, newDpi), ScaleDpi(25, newDpi), TRUE);
-		MoveWindow(hLatMin, ScaleDpi(85, newDpi), ScaleDpi(40, newDpi), ScaleDpi(40, newDpi), ScaleDpi(25, newDpi), TRUE);
-		MoveWindow(hSymM1, ScaleDpi(127, newDpi), ScaleDpi(43, newDpi), ScaleDpi(15, newDpi), ScaleDpi(25, newDpi), TRUE);
-		MoveWindow(hLatSec, ScaleDpi(145, newDpi), ScaleDpi(40, newDpi), ScaleDpi(65, newDpi), ScaleDpi(25, newDpi), TRUE);
-		MoveWindow(hSymS1, ScaleDpi(212, newDpi), ScaleDpi(43, newDpi), ScaleDpi(15, newDpi), ScaleDpi(25, newDpi), TRUE);
-		MoveWindow(hLatDir, ScaleDpi(230, newDpi), ScaleDpi(40, newDpi), ScaleDpi(30, newDpi), ScaleDpi(25, newDpi), TRUE);
+		// --- LATITUDE GROUP BOX & ROW ---
+		MoveWindow(hLatGroup, ScaleDpi(15, newDpi), ScaleDpi(15, newDpi), ScaleDpi(260, newDpi), ScaleDpi(65, newDpi), TRUE);
+		MoveWindow(hLatDeg, ScaleDpi(25, newDpi), ScaleDpi(40, newDpi), ScaleDpi(45, newDpi), ScaleDpi(25, newDpi), TRUE);
+		MoveWindow(hSymD1, ScaleDpi(72, newDpi), ScaleDpi(43, newDpi), ScaleDpi(15, newDpi), ScaleDpi(25, newDpi), TRUE);
+		MoveWindow(hLatMin, ScaleDpi(90, newDpi), ScaleDpi(40, newDpi), ScaleDpi(40, newDpi), ScaleDpi(25, newDpi), TRUE);
+		MoveWindow(hSymM1, ScaleDpi(132, newDpi), ScaleDpi(43, newDpi), ScaleDpi(15, newDpi), ScaleDpi(25, newDpi), TRUE);
+		MoveWindow(hLatSec, ScaleDpi(150, newDpi), ScaleDpi(40, newDpi), ScaleDpi(65, newDpi), ScaleDpi(25, newDpi), TRUE);
+		MoveWindow(hSymS1, ScaleDpi(217, newDpi), ScaleDpi(43, newDpi), ScaleDpi(15, newDpi), ScaleDpi(25, newDpi), TRUE);
+		MoveWindow(hLatDir, ScaleDpi(235, newDpi), ScaleDpi(40, newDpi), ScaleDpi(30, newDpi), ScaleDpi(25, newDpi), TRUE);
 
-		// --- LONGITUDE ROW ---
-		MoveWindow(hLonLabel, ScaleDpi(300, newDpi), ScaleDpi(15, newDpi), ScaleDpi(200, newDpi), ScaleDpi(18, newDpi), TRUE);
+		// --- LONGITUDE GROUP BOX & ROW ---
+		MoveWindow(hLonGroup, ScaleDpi(290, newDpi), ScaleDpi(15, newDpi), ScaleDpi(260, newDpi), ScaleDpi(65, newDpi), TRUE);
 		MoveWindow(hLonDeg, ScaleDpi(300, newDpi), ScaleDpi(40, newDpi), ScaleDpi(45, newDpi), ScaleDpi(25, newDpi), TRUE);
 		MoveWindow(hSymD2, ScaleDpi(347, newDpi), ScaleDpi(43, newDpi), ScaleDpi(15, newDpi), ScaleDpi(25, newDpi), TRUE);
 		MoveWindow(hLonMin, ScaleDpi(365, newDpi), ScaleDpi(40, newDpi), ScaleDpi(40, newDpi), ScaleDpi(25, newDpi), TRUE);
@@ -302,11 +301,11 @@ LRESULT CALLBACK WindowProc(HWND hwnd, UINT uMsg, WPARAM wp, LPARAM lp)
 		MoveWindow(hLonDir, ScaleDpi(510, newDpi), ScaleDpi(40, newDpi), ScaleDpi(30, newDpi), ScaleDpi(25, newDpi), TRUE);
 
 		// --- BUTTONS ---
-		MoveWindow(hBtnApply, ScaleDpi(20, newDpi), ScaleDpi(95, newDpi), ScaleDpi(110, newDpi), ScaleDpi(32, newDpi), TRUE);
-		MoveWindow(hBtnSelect, ScaleDpi(145, newDpi), ScaleDpi(95, newDpi), ScaleDpi(110, newDpi), ScaleDpi(32, newDpi), TRUE);
+		MoveWindow(hBtnApply, ScaleDpi(15, newDpi), ScaleDpi(100, newDpi), ScaleDpi(110, newDpi), ScaleDpi(32, newDpi), TRUE);
+		MoveWindow(hBtnSelect, ScaleDpi(140, newDpi), ScaleDpi(100, newDpi), ScaleDpi(110, newDpi), ScaleDpi(32, newDpi), TRUE);
 
 		// --- UPDATE FONTS FOR ALL CONTROLS ---
-		HWND controls[] = { hLatLabel, hLatDeg, hSymD1, hLatMin, hSymM1, hLatSec, hSymS1, hLatDir, hLonLabel, hLonDeg, hSymD2, hLonMin, hSymM2, hLonSec, hSymS2, hLonDir, hBtnApply, hBtnSelect, hStatusBar };
+		HWND controls[] = { hLatGroup, hLatDeg, hSymD1, hLatMin, hSymM1, hLatSec, hSymS1, hLatDir, hLonGroup, hLonDeg, hSymD2, hLonMin, hSymM2, hLonSec, hSymS2, hLonDir, hBtnApply, hBtnSelect, hStatusBar };
 		for (SIZE_T i = 0; i < sizeof(controls) / sizeof(HWND); i++) SendMessage(controls[i], WM_SETFONT, (WPARAM)hModernFont, TRUE);
 
 		// --- STATUS BAR ---
